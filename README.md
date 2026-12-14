@@ -1,41 +1,60 @@
-## Setup Instructions
+# Xubuntu Setup
 
+One-shot Bash script that upgrades Xubuntu, installs KVM/libvirt virtualization, and applies the Kali Linux look (ZSH and Xfce desktop).
 
-### Step 1: Upgrade the System
+## Quick Start
 
-```bash
-sudo apt update && sudo apt full-upgrade -y
-```
-
-### Step 2: Install Virtualization and Core Components
+Run it in a terminal inside your Xfce session, as a normal user (not with `sudo`); the script asks for your password when needed.
 
 ```bash
-sudo apt install qemu-system-x86 libvirt-clients libvirt-daemon-system bridge-utils libguestfs-tools genisoimage virtinst libosinfo-bin virt-manager dnsmasq-base iptables \
-  git curl zsh zsh-syntax-highlighting zsh-autosuggestions fonts-firacode fonts-cantarell
-
+wget -qO- https://raw.githubusercontent.com/coolgeek-ai/xubuntu-setup/main/setup.sh | bash
 ```
 
-### Step 3: Configure libvirt Permissions and Default Network
+To review the script before running it:
 
 ```bash
-sudo usermod -aG kvm,libvirt "$USER" && \
-sudo systemctl restart libvirtd && \
-virsh -c qemu:///system net-autostart default && \
-virsh -c qemu:///system net-start default
+wget https://raw.githubusercontent.com/coolgeek-ai/xubuntu-setup/main/setup.sh
+less setup.sh
+bash setup.sh
 ```
 
-### Step 4: Apply Kali-style ZSH Configuration
+Reboot when it finishes. The script is safe to run again if it stops partway (for example, after a network error).
 
-```bash
-curl -fsSL https://gitlab.com/kalilinux/packages/kali-defaults/-/raw/kali/master/etc/skel/.zshrc -o "$HOME"/.zshrc && \
-git clone --depth=1 https://gitlab.com/kalilinux/packages/kali-themes.git /tmp/kali-themes && \
-sudo cp -a /tmp/kali-themes/share/. /usr/share/ && \
-rm -rf /tmp/kali-themes && \
-chsh -s "$(command -v zsh)"
-```
+## Requirements
 
-**Note:** Logout and login again for ZSH to take effect.
+- Xubuntu on x86-64
+- A user account with `sudo` access
+- Internet connection
+- Hardware virtualization (Intel VT-x / AMD-V) enabled in BIOS/UEFI for KVM acceleration
 
+## What It Does
+
+1. **Upgrades the system** with `apt-get full-upgrade`.
+2. **Installs packages:** QEMU, libvirt, virt-manager and related tools, plus Git, curl, ZSH, ZSH plugins, Fira Code and Cantarell fonts.
+3. **Configures libvirt:** adds your user to the `kvm` and `libvirt` groups, then enables and starts the `default` network.
+4. **Applies Kali-style ZSH:** installs Kali's `.zshrc` and themes, and sets ZSH as your login shell.
+5. **Applies the Kali desktop:**
+
+| Setting | Value |
+|---|---|
+| Style and window manager theme | Kali-Dark |
+| Icons | Flat-Remix-Blue-Dark |
+| Cursor | Adwaita |
+| Fonts | Cantarell 11, Fira Code Medium 10 |
+| Default terminal | QTerminal with Kali's config (FiraCode, Kali-Dark) |
+| Xfce Terminal color preset | Kali |
+| Panel, menu, wallpaper | Kali defaults |
+
+The login screen, boot splash and GRUB theme are not changed.
+
+## Notes
+
+- Your Xfce settings are backed up to `~/.config/xfce4.bak.<timestamp>`. Panel items that launch Kali-only tools may not work on Xubuntu.
+- Config files you have edited are kept during the upgrade.
+
+- An existing `~/.zshrc` is backed up to `~/.zshrc.bak.<timestamp>` before being replaced.
+- Kali theme files are copied into `/usr/share/`, overwriting files with the same names.
+- Kali files come from the latest `kali-rolling` packages, so results follow current Kali and may change over time.
 
 ## References
 - [Whonix for KVM](https://www.whonix.org/wiki/KVM#Debian)
